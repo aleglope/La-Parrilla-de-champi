@@ -73,7 +73,7 @@ export default async function MenuPage({
         <JsonLd data={generateMedievalMenuSchema(lang)} id="schema-menu" />
         <JsonLd data={medievalBreadcrumbSchema} id="schema-breadcrumb" />
         {/* Header con selector de idioma (se mantiene durante la feria) */}
-        <MenuHeader />
+        <MenuHeader brandAsHeading />
 
         {/* Carta medieval */}
         <MedievalMenuContent lang={lang} />

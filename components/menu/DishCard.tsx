@@ -268,9 +268,9 @@ export const DishCard = forwardRef<HTMLButtonElement, DishCardProps>(
               </div>
 
               <div className="flex items-start justify-between gap-4">
-                <h4 className="text-4xl font-heading font-bold leading-tight text-ash-50">
+                <h3 className="text-4xl font-heading font-bold leading-tight text-ash-50">
                   {name}
-                </h4>
+                </h3>
                 <span className="text-2xl font-heading font-bold text-fire-red whitespace-nowrap">
                   {dish.price.toFixed(2)}€
                 </span>
@@ -358,9 +358,9 @@ export const DishCard = forwardRef<HTMLButtonElement, DishCardProps>(
 
               {/* Nombre del plato en la imagen */}
               <div className="absolute bottom-0 left-0 right-0 p-4 z-10">
-                <h4 className="text-lg font-heading font-bold text-white drop-shadow-lg">
+                <h3 className="text-lg font-heading font-bold text-white drop-shadow-lg">
                   {name}
-                </h4>
+                </h3>
                 <span className="text-xl font-heading font-bold text-fire-red drop-shadow-lg">
                   {dish.price.toFixed(2)}€
                 </span>

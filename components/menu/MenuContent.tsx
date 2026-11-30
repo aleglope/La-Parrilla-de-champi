@@ -5,6 +5,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { DishCard } from "./DishCard";
 import { CategoryTabs } from "./CategoryTabs";
 import { NeonWall } from "@/components/rotulos/NeonWall";
+import BrandButton from "@/components/ui/BrandButton";
+import { BUSINESS } from "@/lib/config/business";
 import type { Category, Dish } from "@/lib/types";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
@@ -89,12 +91,26 @@ export function MenuContent({ categories, dishes }: MenuContentProps) {
         animate={{ opacity: 1, y: 0 }}
         className="text-center mb-8"
       >
-        <h2 className="text-4xl md:text-5xl font-display text-ash-50 mb-3 uppercase tracking-[0.45em] drop-shadow-[0_5px_30px_rgba(192,31,25,0.35)]">
-          {t.menu.title}
-        </h2>
+        <h1 className="mx-auto mb-3 max-w-3xl text-balance font-display text-4xl uppercase tracking-[0.12em] text-ash-50 drop-shadow-[0_5px_30px_rgba(192,31,25,0.35)] sm:tracking-[0.2em] md:text-5xl">
+          {t.menu.heading}
+        </h1>
         <p className="text-ash-300 font-heading text-sm md:text-base uppercase tracking-[0.55em]">
           <span className="text-ember">{t.menu.subtitle}</span>
         </p>
+
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+          <BrandButton href={`tel:${BUSINESS.phone.tel}`} withGlow={false}>
+            {t.cta.button}
+          </BrandButton>
+          <a
+            href={BUSINESS.mapsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center rounded-full px-3 font-heading font-semibold text-ash-100 underline decoration-flame-blue/60 underline-offset-4 hover:text-flame-blue-bright focus-visible:outline focus-visible:outline-2 focus-visible:outline-flame-blue-bright"
+          >
+            {t.footer.viewOnMaps}
+          </a>
+        </div>
 
         {/*
           Los chuletones se venden al peso. Sin decirlo, un precio de 99 € se
@@ -136,15 +152,14 @@ export function MenuContent({ categories, dishes }: MenuContentProps) {
                 transition={{ duration: 0.3 }}
                 className="mb-12"
               >
-                {/* Show header if "All" is selected OR if we are viewing a child category within a parent selection */}
-                {(!selectedCategory ||
-                  category.parent_id === selectedCategory) && (
-                  <h3 className="text-2xl font-heading font-bold text-ash-100 mb-6 border-b border-flame-blue/30 pb-3">
-                    {language === "gl" && category.name_gl
-                      ? category.name_gl
-                      : category.name}
-                  </h3>
-                )}
+                <h2 className={category.id === selectedCategory
+                  ? "sr-only"
+                  : "text-2xl font-heading font-bold text-ash-100 mb-6 border-b border-flame-blue/30 pb-3"}
+                >
+                  {language === "gl" && category.name_gl
+                    ? category.name_gl
+                    : category.name}
+                </h2>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
                   <AnimatePresence mode="popLayout">

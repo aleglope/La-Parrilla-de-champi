@@ -5,8 +5,9 @@ import { localeHref } from "@/lib/i18n/href";
 import BrandButton from "@/components/ui/BrandButton";
 import Link from "next/link";
 
-export function MenuHeader() {
+export function MenuHeader({ brandAsHeading = false }: { brandAsHeading?: boolean }) {
   const { t, language, setLanguage } = useLanguage();
+  const BrandTitle = brandAsHeading ? "h1" : "p";
 
   const toggleLanguage = () => {
     setLanguage(language === "es" ? "gl" : "es");
@@ -17,9 +18,9 @@ export function MenuHeader() {
       <div className="container-custom py-4">
         <div className="flex items-center justify-between">
           <Link href={localeHref(language, "/")} className="group">
-            <h1 className="text-xl md:text-2xl font-display uppercase tracking-[0.45em] text-ash-50 drop-shadow-[0_5px_20px_rgba(0,0,0,0.55)] transition-colors group-hover:text-fire-red">
+            <BrandTitle className="text-xl md:text-2xl font-display uppercase tracking-[0.45em] text-ash-50 drop-shadow-[0_5px_20px_rgba(0,0,0,0.55)] transition-colors group-hover:text-fire-red">
               LA PARRILLA DE CHAMPI
-            </h1>
+            </BrandTitle>
             <p className="text-xs text-ash-400 font-body uppercase tracking-[0.35em]">
               {t.nav.subtitle}
             </p>

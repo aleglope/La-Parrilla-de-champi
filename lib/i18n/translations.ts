@@ -108,6 +108,7 @@ export const translations = {
     },
     menu: {
       title: "Nuestra Carta",
+      heading: "Carta de La Parrilla de Champi en Noia",
       subtitle: "Sabores de Galicia",
       loading: "Cargando menú...",
       empty: "No hay platos disponibles en esta categoría.",
@@ -373,6 +374,7 @@ export const translations = {
     },
     menu: {
       title: "A Nosa Carta",
+      heading: "Carta da Parrilla de Champi en Noia",
       subtitle: "Sabores únicos",
       loading: "Cargando menú...",
       empty: "Non hai pratos dispoñibles nesta categoría.",
