@@ -58,11 +58,19 @@ export function NeonSignCanvas({
     // sin esta bandera el segundo montaje se encuentra la escena ya destruida.
     let desmontado = false;
 
-    const renderer = new THREE.WebGLRenderer({
-      alpha: true,
-      antialias: true,
-      powerPreference: "low-power",
-    });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      // Intentar crear el contexto real, sin descartar móviles ni abrir otro
+      // contexto de prueba. Un rótulo decorativo no debe tumbar la carta.
+      renderer = new THREE.WebGLRenderer({
+        alpha: true,
+        antialias: true,
+        powerPreference: "low-power",
+      });
+    } catch {
+      setEstado("error");
+      return;
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     // Khronos PBR Neutral, igual que en Blender y en el visor de model-viewer.
     // Con ACES el rojo vira a naranja y el morado a magenta.
@@ -267,6 +275,7 @@ export function NeonSignCanvas({
       // imagen y lo que dice es su texto alternativo.
       role="img"
       aria-label={alt}
+      aria-hidden={estado === "error" ? true : undefined}
       data-estado={estado}
     />
   );
