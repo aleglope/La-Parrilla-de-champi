@@ -1,12 +1,12 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import BrandButton from "@/components/ui/BrandButton";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 import type { MeatCutId, MeatFridgeAsset } from "@/lib/experience3d/types";
-import { getMeatScan, MEAT_SCANS } from "@/lib/experience3d/meat-scan-catalog";
+import { getMeatScan, getMeatScanFromHash, meatScanHash, MEAT_SCANS } from "@/lib/experience3d/meat-scan-catalog";
 import type { MeatViewCommand } from "./MeatFridgeCanvas";
 
 const MeatFridgeCanvas = dynamic(() => import("./MeatFridgeCanvas"), { ssr: false, loading: FridgeLoading });
@@ -39,11 +39,24 @@ export default function MeatFridgeExperience({ asset, tableArEnabled = false }: 
     setActiveScanId(id);
   }, []);
 
+  useEffect(() => {
+    const openLinkedScan = () => {
+      const scan = getMeatScanFromHash(window.location.hash);
+      if (scan) handleSelect(scan.id);
+    };
+    openLinkedScan();
+    window.addEventListener("hashchange", openLinkedScan);
+    return () => window.removeEventListener("hashchange", openLinkedScan);
+  }, [handleSelect]);
+
   function handleRetry() { setHasError(false); setAttempt((value) => value + 1); }
   function handleView(action: MeatViewCommand["action"]) { setViewCommand((previous) => ({ action, sequence: (previous?.sequence ?? 0) + 1 })); }
   function handleCloseScan() {
     const id = activeScanId;
     setActiveScanId(null);
+    if (id && window.location.hash === meatScanHash(id)) {
+      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+    }
     requestAnimationFrame(() => {
       const target = triggerRef.current?.isConnected && triggerRef.current !== document.body
         ? triggerRef.current : document.querySelector<HTMLElement>(`[data-cut-id="${id}"]`);

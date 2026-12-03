@@ -12,9 +12,9 @@ let root: Root | undefined;
 let host: HTMLDivElement | undefined;
 const tableAr = { src: "/models/meat-ar/rubia-gallega.glb", iosSrc: "/models/meat-ar/rubia-gallega.usdz" } as const;
 
-async function mountTableScan() {
+async function mountTableScan(touch = true) {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-  vi.stubGlobal("matchMedia", vi.fn().mockReturnValue({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+  vi.stubGlobal("matchMedia", vi.fn().mockReturnValue({ matches: touch, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
   Object.defineProperty(HTMLDialogElement.prototype, "showModal", { configurable: true, value() { this.open = true; } });
   Object.defineProperty(HTMLDialogElement.prototype, "close", { configurable: true, value() { this.open = false; } });
   host = document.createElement("div");
@@ -49,7 +49,7 @@ describe("meat scan detail", () => {
     expect(viewer?.getAttribute("ar-scale")).toBe("fixed");
     expect(viewer?.getAttribute("ar-placement")).toBe("floor");
     expect(viewer?.querySelector("[slot=ar-button]")?.hasAttribute("hidden")).toBe(true);
-    expect(getTableAction(container)).toBeUndefined();
+    expect(getTableAction(container)).toBeDefined();
   });
 
   it("reveals the branded action on late capability and hands off synchronously only once per attempt", async () => {
@@ -61,7 +61,7 @@ describe("meat scan detail", () => {
     const activateAR = vi.fn(() => new Promise<void>((resolve) => { complete = resolve; }));
     Object.defineProperties(viewer, { canActivateAR: { get: () => capable }, activateAR: { value: activateAR } });
     await act(async () => viewer.dispatchEvent(new Event("load")));
-    expect(getTableAction(container)).toBeUndefined();
+    expect(getTableAction(container)).toBeDefined();
     capable = true;
     await act(async () => { vi.advanceTimersByTime(250); });
     const action = getTableAction(container);
@@ -110,7 +110,7 @@ describe("meat scan detail", () => {
       complete?.();
     });
     expect(container.querySelector("[role=status]")?.textContent).toBe(translations.es.experience3d.arFailed);
-    expect(getTableAction(container)).toBeUndefined();
+    expect(getTableAction(container)).toBeDefined();
   });
 
   it("returns to the original 3D scan if the table GLB fails to load", async () => {
@@ -124,17 +124,48 @@ describe("meat scan detail", () => {
     expect(fallback?.hasAttribute("ar")).toBe(false);
     await act(async () => fallback?.dispatchEvent(new Event("load")));
     expect(container.querySelector("[role=status]")?.textContent).toBe(translations.es.experience3d.arFailed);
-    expect(getTableAction(container)).toBeUndefined();
+    expect(getTableAction(container)).toBeDefined();
   });
 
-  it("explains the compatible browsers when native AR is not available on touch devices", async () => {
+  it("keeps the mobile action visible and gives a direct link after tapping without AR", async () => {
     vi.useFakeTimers();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator", { clipboard: { writeText } });
     const container = await mountTableScan();
     const viewer = container.querySelector("model-viewer")!;
+    const activateAR = vi.fn();
+    Object.defineProperties(viewer, { canActivateAR: { value: false }, activateAR: { value: activateAR } });
     await act(async () => viewer.dispatchEvent(new Event("load")));
     await act(async () => { vi.advanceTimersByTime(2_000); });
+    expect(container.textContent).not.toContain(translations.es.experience3d.tableArBrowserHint);
+    await act(async () => getTableAction(container)?.click());
+    expect(activateAR).not.toHaveBeenCalled();
+    expect(container.textContent).toContain(translations.es.experience3d.tableArBrowserHint);
+    const copyButton = [...container.querySelectorAll("button")].find((button) => button.textContent === "Copiar enlace de esta ficha");
+    expect(copyButton).toBeDefined();
+    await act(async () => copyButton?.click());
+    expect(writeText).toHaveBeenCalledWith(window.location.origin + "/es/carnes#ficha-rubia-gallega");
+    expect(container.querySelector("model-viewer")).toBe(viewer);
+  });
+
+  it("exposes a selectable link if the browser blocks clipboard access", async () => {
+    vi.stubGlobal("navigator", { clipboard: { writeText: vi.fn().mockRejectedValue(new Error("Blocked")) } });
+    const container = await mountTableScan();
+    await act(async () => getTableAction(container)?.click());
+    const copyButton = [...container.querySelectorAll("button")].find((button) => button.textContent === translations.es.experience3d.tableArCopyLink);
+    await act(async () => copyButton?.click());
+    const input = container.querySelector("input");
+    expect(input?.readOnly).toBe(true);
+    expect(input?.value).toBe(window.location.origin + "/es/carnes#ficha-rubia-gallega");
+    expect(container.textContent).not.toContain(translations.es.experience3d.tableArCopied);
+  });
+
+  it("does not display an unsupported AR action on desktop", async () => {
+    vi.useFakeTimers();
+    const container = await mountTableScan(false);
+    await act(async () => container.querySelector("model-viewer")?.dispatchEvent(new Event("load")));
+    await act(async () => { vi.advanceTimersByTime(2_000); });
     expect(getTableAction(container)).toBeUndefined();
-    expect(container.querySelector("[role=status]")?.textContent).toBe(translations.es.experience3d.tableArBrowserHint);
   });
 
   it("keeps automatic rotation off for reduced motion and permits manual controls", async () => {

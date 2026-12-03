@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
 import BrandButton from "@/components/ui/BrandButton";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
-import type { MeatScanAsset, MeatTableArAsset } from "@/lib/experience3d/meat-scan-catalog";
+import { meatScanHash, type MeatScanAsset, type MeatTableArAsset } from "@/lib/experience3d/meat-scan-catalog";
 import { useMeatScanViewer } from "./useMeatScanViewer";
 
 interface MeatScanDialogProps {
@@ -20,15 +20,38 @@ export default function MeatScanDialog({ scan, tableAr, onClose }: MeatScanDialo
   const { breedPhoto } = scan;
   const dialogRef = useRef<HTMLDialogElement>(null);
   const scaleNoticeId = useId();
+  const helpId = useId();
+  const [helpRequested, setHelpRequested] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [manualLink, setManualLink] = useState("");
   const { hostRef, phase, isPlaying, setIsPlaying, rotate, capability, launch, openTableAR, isTouch } =
     useMeatScanViewer(scan.src, name, tableAr);
-  const showTableAction = phase === "ready" && capability === "supported";
-  const showBrowserHint = isTouch && phase === "ready" && capability === "unsupported";
-  const tableStatus = {
-    idle: showBrowserHint ? copy.tableArBrowserHint : "",
-    opening: copy.arLaunching,
-    failed: copy.arFailed,
-  }[launch];
+  const canOpenTable = phase === "ready" && capability === "supported";
+  const showTableAction = Boolean(tableAr) && (canOpenTable || isTouch);
+  const checking = phase !== "error" && capability === "checking";
+  const showHelp = isTouch && ((helpRequested && !canOpenTable) || launch === "failed");
+  const tableStatus = { idle: "", opening: copy.arLaunching, failed: copy.arFailed }[launch];
+
+  function handleTableAction() {
+    if (canOpenTable) {
+      setHelpRequested(false);
+      openTableAR();
+      return;
+    }
+    setHelpRequested(true);
+  }
+
+  async function copyScanLink() {
+    const url = new URL(`/${language}/carnes${meatScanHash(scan.id)}`, window.location.origin).href;
+    try {
+      await navigator.clipboard.writeText(url);
+      setManualLink("");
+      setCopied(true);
+    } catch {
+      setCopied(false);
+      setManualLink(url);
+    }
+  }
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -66,16 +89,29 @@ export default function MeatScanDialog({ scan, tableAr, onClose }: MeatScanDialo
           </div>
           {showTableAction && (
             <div className="mt-4">
-              <BrandButton type="button" size="compact" aria-describedby={scaleNoticeId}
-                disabled={launch === "opening"} onClick={openTableAR}>
+              <BrandButton type="button" size="compact"
+                aria-describedby={canOpenTable ? scaleNoticeId : undefined}
+                aria-expanded={isTouch && !canOpenTable ? showHelp : undefined}
+                aria-controls={showHelp ? helpId : undefined}
+                disabled={launch === "opening"} onClick={handleTableAction}>
                 {copy.viewAR}
               </BrandButton>
-              <p id={scaleNoticeId} className="mt-2 font-body text-sm text-ash-300">{copy.tableArScaleNotice}</p>
+              {canOpenTable && <p id={scaleNoticeId} className="mt-2 font-body text-sm text-ash-300">{copy.tableArScaleNotice}</p>}
             </div>
           )}
           {tableAr && <p role="status" className={tableStatus ? "mt-3 font-body text-sm text-ash-200" : "sr-only"}>
             {tableStatus}
           </p>}
+          {showHelp && <div id={helpId} className="mt-3 space-y-3 rounded-lg border border-white/15 p-3 font-body text-sm text-ash-200">
+            <p aria-live="polite">{checking ? copy.tableArChecking : copy.tableArBrowserHint}</p>
+            <BrandButton type="button" size="compact" withGlow={false} onClick={copyScanLink}>{copy.tableArCopyLink}</BrandButton>
+            {manualLink && <input readOnly aria-label={copy.tableArManualLink} value={manualLink}
+              onFocus={(event) => event.currentTarget.select()}
+              className="block w-full rounded border border-white/30 bg-charcoal px-2 py-1 text-ash-50" />}
+            <p aria-live="polite" className={copied || manualLink ? "" : "sr-only"}>
+              {copied ? copy.tableArCopied : manualLink ? copy.tableArManualLink : ""}
+            </p>
+          </div>}
           <h3 className="mt-8 font-heading text-xl text-ash-50">{copy.scanHistory}</h3>
           <p className="mt-3 font-body leading-relaxed text-ash-200">{scan.story[language]}</p>
           {breedPhoto && (

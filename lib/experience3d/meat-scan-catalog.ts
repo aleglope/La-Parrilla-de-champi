@@ -85,3 +85,16 @@ export const MEAT_SCANS: readonly MeatScanAsset[] = [
 export function getMeatScan(id: unknown): MeatScanAsset | undefined {
   return MEAT_SCANS.find((scan) => scan.id === id);
 }
+
+
+const MEAT_SCAN_HASH_PREFIX = "#ficha-";
+
+export function meatScanHash(id: MeatCutId): string {
+  return `${MEAT_SCAN_HASH_PREFIX}${id}`;
+}
+
+export function getMeatScanFromHash(hash: string): MeatScanAsset | undefined {
+  return hash.startsWith(MEAT_SCAN_HASH_PREFIX)
+    ? getMeatScan(hash.slice(MEAT_SCAN_HASH_PREFIX.length))
+    : undefined;
+}
