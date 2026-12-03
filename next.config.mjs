@@ -84,6 +84,14 @@ const nextConfig = {
   async headers() {
     return [
       {
+        source: "/models/meat-ar/:model.usdz",
+        headers: [{ key: "Content-Type", value: "model/vnd.usdz+zip" }],
+      },
+      {
+        source: "/models/meat-ar/:model.glb",
+        headers: [{ key: "Content-Type", value: "model/gltf-binary" }],
+      },
+      {
         // Cabeceras base para todo el sitio
         source: "/:path*",
         headers: [

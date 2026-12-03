@@ -1,15 +1,20 @@
 "use client";
 
 import { motion } from "framer-motion";
+import type { ReactNode } from "react";
 import { useInView } from "react-intersection-observer";
 import { StoryBlock } from "./StoryBlock";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+
+interface StorySectionProps {
+  readonly premiumContent?: ReactNode;
+}
 
 /**
  * Sección de historia con Scrollytelling
  * Narrativa visual que se revela al hacer scroll
  */
-export function StorySection() {
+export function StorySection({ premiumContent }: StorySectionProps) {
   const { t } = useLanguage();
   const [titleRef, titleInView] = useInView({
     triggerOnce: true,
@@ -47,6 +52,7 @@ export function StorySection() {
       imageAlt: "Mejores cortes de ternera gallega a la brasa",
       imageClassName: "rounded-full border-2 border-white/10",
       gradient: "from-fire-red/30 to-fire-red-dark/10",
+      extraContent: premiumContent,
     },
   ];
 
@@ -80,7 +86,9 @@ export function StorySection() {
             imageClassName={block.imageClassName}
             gradient={block.gradient}
             index={index}
-          />
+          >
+            {block.extraContent}
+          </StoryBlock>
         ))}
       </div>
 

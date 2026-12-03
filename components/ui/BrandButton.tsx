@@ -1,23 +1,30 @@
 "use client";
 
-import React from "react";
-import Link from "next/link";
+import type { ReactNode, Ref } from "react";
+import { Button, ButtonLink, type ButtonProps, type ButtonLinkProps } from "@/components/ui/Button";
 
-interface BrandButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  children: React.ReactNode;
-  href?: string;
+interface BrandButtonStyleProps {
+  children: ReactNode;
+  className?: string;
   withGlow?: boolean;
+  size?: "default" | "compact";
 }
+
+type BrandButtonProps = BrandButtonStyleProps & (
+  | (Omit<ButtonProps, keyof BrandButtonStyleProps | "variant"> & { href?: never; buttonRef?: Ref<HTMLButtonElement> })
+  | (Omit<ButtonLinkProps, keyof BrandButtonStyleProps | "variant"> & { buttonRef?: never })
+);
 
 // Base del botón: neumorphism en reposo, glow azul en hover, inset en active,
 // sliding line (::before) y máscara interior glass (::after).
 const brandBtnClasses = [
   "brand-btn font-heading",
-  "relative z-[1] flex h-[3em] w-full min-w-[9em] cursor-pointer items-center justify-center overflow-hidden whitespace-nowrap rounded-[30em] border border-white/10 bg-transparent px-[1.5em] py-0 text-[15px] font-bold text-white no-underline",
+  "relative z-[1] flex w-full cursor-pointer items-center justify-center overflow-hidden whitespace-nowrap rounded-[30em] border border-white/10 bg-transparent py-0 font-bold text-white no-underline disabled:pointer-events-none disabled:opacity-50",
   // Neumorphism para tema oscuro + transiciones
   "[box-shadow:6px_6px_12px_#1a2324,-6px_-6px_12px_#364647]",
   "[transition:box-shadow_0.3s_ease,transform_0.1s_ease]",
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-flame-blue-bright",
+  "motion-reduce:transition-none motion-reduce:hover:transform-none motion-reduce:active:transform-none motion-reduce:before:transition-none",
   // Hover: glow azul #1789C0 + elevación
   "hover:[box-shadow:0_0_20px_#1789c0,0_0_40px_rgba(23,137,192,0.4)]",
   "hover:[transform:translateY(-2px)]",
@@ -34,13 +41,18 @@ const brandBtnClasses = [
   "after:[backdrop-filter:blur(8px)]",
 ].join(" ");
 
+const sizeClasses = {
+  default: "h-[3em] min-w-[9em] px-[1.5em] text-[15px]",
+  compact: "h-11 min-w-[44px] px-3 text-sm",
+};
+
 // Borde de luz animado (withGlow): gradiente cónico rotando 3s (keyframe rotate
 // registrado en tailwind.config.ts, animación brand-rotate).
 const dotsBorderClasses = [
   "dots_border",
   "pointer-events-none absolute left-1/2 top-1/2 z-[-2] h-[calc(100%+4px)] w-[calc(100%+4px)] rounded-[30em] bg-transparent",
   "[transform:translate(-50%,-50%)]",
-  "before:absolute before:left-1/2 before:top-1/2 before:z-[-1] before:h-[200%] before:w-[200%] before:animate-brand-rotate before:content-['']",
+  "before:absolute before:left-1/2 before:top-1/2 before:z-[-1] before:h-[200%] before:w-[200%] before:animate-brand-rotate motion-reduce:before:animate-none before:content-['']",
   "before:[background:conic-gradient(from_0deg,transparent_0%,transparent_80%,rgba(255,255,255,0.8)_100%)]",
   "before:[transform:translate(-50%,-50%)_rotate(0deg)]",
 ].join(" ");
@@ -48,28 +60,26 @@ const dotsBorderClasses = [
 const BrandButton = ({
   children,
   className,
-  href,
-  withGlow = true,
+  buttonRef,
+  size = "default",
+  withGlow = size === "default",
   ...props
 }: BrandButtonProps) => {
-  if (href) {
-    return (
-      <div className={`inline-block${className ? ` ${className}` : ""}`}>
-        {/* Pasamos ...props al Link también, excepto href y className que ya se pasan */}
-        <Link href={href} className={brandBtnClasses} {...(props as any)}>
-          {withGlow && <div className={dotsBorderClasses} />}
-          <span className="btn-content relative z-10">{children}</span>
-        </Link>
-      </div>
-    );
-  }
+  const controlClasses = `${brandBtnClasses} ${sizeClasses[size]}`;
+  const content = (
+    <>
+      {withGlow && <span aria-hidden="true" className={dotsBorderClasses} />}
+      <span className="btn-content relative z-10">{children}</span>
+    </>
+  );
 
   return (
     <div className={`inline-block${className ? ` ${className}` : ""}`}>
-      <button {...props} className={brandBtnClasses}>
-        {withGlow && <div className={dotsBorderClasses} />}
-        <span className="btn-content relative z-10">{children}</span>
-      </button>
+      {props.href !== undefined ? (
+        <ButtonLink {...props} variant="unstyled" className={controlClasses}>{content}</ButtonLink>
+      ) : (
+        <Button {...props} ref={buttonRef} variant="unstyled" className={controlClasses}>{content}</Button>
+      )}
     </div>
   );
 };

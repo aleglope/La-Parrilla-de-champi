@@ -9,17 +9,20 @@ import BrandButton from "@/components/ui/BrandButton";
 import { BUSINESS } from "@/lib/config/business";
 import type { Category, Dish } from "@/lib/types";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { localeHref } from "@/lib/i18n/href";
+import { MEAT_MENU_SECTION_ID } from "@/lib/experience3d/meat-catalog";
 
 interface MenuContentProps {
   readonly categories: Category[];
   readonly dishes: Dish[];
+  readonly meatCategoryId?: string;
 }
 
 /**
  * Contenido principal del menú con filtrado por categorías
  * Optimizado para carga rápida y UX fluida
  */
-export function MenuContent({ categories, dishes }: MenuContentProps) {
+export function MenuContent({ categories, dishes, meatCategoryId }: MenuContentProps) {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const { t, language } = useLanguage();
 
@@ -143,14 +146,16 @@ export function MenuContent({ categories, dishes }: MenuContentProps) {
           })
           .map((category) => {
             if (category.dishes.length === 0) return null;
+            const hasMeatFridgeLink = category.id === meatCategoryId;
 
             return (
               <motion.section
                 key={category.id}
+                id={hasMeatFridgeLink ? MEAT_MENU_SECTION_ID : undefined}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.3 }}
-                className="mb-12"
+                className={hasMeatFridgeLink ? "mb-12 scroll-mt-64 md:scroll-mt-56" : "mb-12"}
               >
                 <h2 className={category.id === selectedCategory
                   ? "sr-only"
@@ -160,6 +165,12 @@ export function MenuContent({ categories, dishes }: MenuContentProps) {
                     ? category.name_gl
                     : category.name}
                 </h2>
+
+                {hasMeatFridgeLink && (
+                  <BrandButton href={localeHref(language, "/carnes")} className="mb-4" withGlow={false}>
+                    {t.experience3d.meatLink}
+                  </BrandButton>
+                )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
                   <AnimatePresence mode="popLayout">
