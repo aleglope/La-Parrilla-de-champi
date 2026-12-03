@@ -3,6 +3,7 @@
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useInView } from "react-intersection-observer";
 import { useRef } from "react";
+import type { ReactNode } from "react";
 import Image from "next/image";
 
 interface StoryBlockProps {
@@ -14,6 +15,7 @@ interface StoryBlockProps {
   readonly imageClassName?: string; // Optional custom classes for the image
   readonly gradient: string;
   readonly index: number;
+  readonly children?: ReactNode;
 }
 
 /**
@@ -28,6 +30,7 @@ export function StoryBlock({
   imageClassName,
   gradient,
   index,
+  children,
 }: StoryBlockProps) {
   const [ref, inView] = useInView({
     triggerOnce: true,
@@ -104,6 +107,7 @@ export function StoryBlock({
           <p className="text-xl text-ash-300 font-body leading-relaxed max-w-2xl md:ml-auto md:max-w-[48ch] lg:md:max-w-[52ch] xl:md:max-w-[56ch]">
             {content}
           </p>
+          {children && <div className="mt-6 flex w-full max-w-2xl md:justify-end">{children}</div>}
 
           {/* Línea decorativa */}
           <motion.div

@@ -1,6 +1,8 @@
 import { HeroBentoBox } from "@/components/hero/HeroBentoBox";
 import { ParticleBackground } from "@/components/particles/ParticleBackground";
 import { StorySection } from "@/components/story/StorySection";
+import MeatFridgePreview from "@/components/meat/MeatFridgePreview";
+import { canShowMeatExperience } from "@/lib/experience3d/feature";
 import { CTASection } from "@/components/sections/CTASection";
 import { FaqSection } from "@/components/sections/FaqSection";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -75,7 +77,7 @@ export default function HomePage({
 
       {/* Story Section con Scrollytelling */}
       <section id="story" className="relative z-10 py-20 md:py-32">
-        <StorySection />
+        <StorySection premiumContent={canShowMeatExperience() ? <MeatFridgePreview lang={params.lang} /> : undefined} />
       </section>
 
       {/* Prueba social: reseñas de Google */}
