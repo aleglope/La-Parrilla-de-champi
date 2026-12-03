@@ -1,0 +1,10 @@
+/.cursor/
+/.codex/
+/.gsd/
+/.github/
+/__tests__/
+/docs/
+/supabase/
+/node_modules/
+/.env*
+*.tsbuildinfo

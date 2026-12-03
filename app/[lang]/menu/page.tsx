@@ -19,6 +19,10 @@ import { MedievalMenuContent } from "@/components/feria/MedievalMenuContent";
 import { notFound } from "next/navigation";
 import { localeAlternates } from "@/lib/seo/site";
 import { isValidLocale, type Locale } from "@/i18n-config";
+import { canShowMeatExperience } from "@/lib/experience3d/feature";
+
+// Persisted Spanish name from the menu seed. Categories have no slug field.
+const GRILLED_MEAT_CATEGORY_NAME = "carnes a la brasa";
 
 /**
  * Página del Menú Digital
@@ -84,6 +88,9 @@ export default async function MenuPage({
   // Fetch de datos en el servidor para SSG
   const categories = await getCategories();
   const dishes = await getDishes();
+  const meatCategoryId = canShowMeatExperience()
+    ? categories.find(({ name, parent_id }) => !parent_id && name.trim().toLowerCase() === GRILLED_MEAT_CATEGORY_NAME)?.id
+    : undefined;
 
   const menuSchema = generateMenuSchema(categories, dishes);
   const breadcrumbSchema = generateBreadcrumbSchema([
@@ -100,7 +107,11 @@ export default async function MenuPage({
 
       {/* Contenido del menú */}
       <Suspense fallback={<MenuSkeleton />}>
-        <MenuContent categories={categories} dishes={dishes} />
+        <MenuContent
+          categories={categories}
+          dishes={dishes}
+          meatCategoryId={meatCategoryId}
+        />
       </Suspense>
 
       {/* Footer compacto */}
